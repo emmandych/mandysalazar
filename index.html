@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animal Kingdom Quiz</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #064e3b, #16a34a, #a3e635);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    padding: 30px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px #0005;
+}
+
+h1 {
+    color: #166534;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    background: #dcfce7;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    color: #166534;
+    font-weight: bold;
+}
+
+.progress {
+    background: #e5e7eb;
+    height: 10px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: #22c55e;
+    height: 100%;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.animal {
+    font-size: 75px;
+    margin: 15px;
+}
+
+#question {
+    font-size: 21px;
+    color: #14532d;
+    margin-bottom: 20px;
+}
+
+.answers {
+    display: grid;
+    gap: 12px;
+}
+
+.answer {
+    padding: 15px;
+    border: 2px solid #bbf7d0;
+    background: #f0fdf4;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.answer:hover:not(:disabled) {
+    background: #bbf7d0;
+    transform: scale(1.02);
+}
+
+.answer:disabled {
+    cursor: default;
+}
+
+.correct {
+    background: #86efac !important;
+    border-color: #16a34a;
+}
+
+.wrong {
+    background: #fecaca !important;
+    border-color: #dc2626;
+}
+
+#feedback {
+    font-weight: bold;
+    margin: 18px 0;
+    min-height: 24px;
+}
+
+button {
+    cursor: pointer;
+}
+
+#nextBtn, #startBtn, #restartBtn {
+    background: #15803d;
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+#nextBtn:hover, #startBtn:hover, #restartBtn:hover {
+    background: #166534;
+}
+
+#nextBtn {
+    display: none;
+}
+
+#result {
+    display: none;
+}
+
+#timer {
+    color: #dc2626;
+}
+
+#startScreen {
+    padding: 20px 0;
+}
+
+#startScreen .animal {
+    font-size: 100px;
+}
+
+@media(max-width: 400px) {
+    .game {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    #question {
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div id="startScreen">
+        <div class="animal">🦁🌿🐘</div>
+        <h1>Animal Kingdom Quiz</h1>
+        <p class="subtitle">
+            Test your knowledge about the amazing animal world!
+        </p>
+        <button id="startBtn">START GAME ▶</button>
+    </div>
+
+    <div id="quizScreen" style="display:none;">
+
+        <h1>🦁 Animal Kingdom</h1>
+
+        <div class="stats">
+            <span id="questionCount">Question 1/10</span>
+            <span>⭐ Score: <span id="score">0</span></span>
+            <span id="timer">⏱ 15</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="animal" id="animal">🐘</div>
+
+        <h2 id="question">Question goes here</h2>
+
+        <div class="answers" id="answers"></div>
+
+        <p id="feedback"></p>
+
+        <button id="nextBtn">NEXT QUESTION ➜</button>
+
+    </div>
+
+    <div id="result">
+
+        <div class="animal">🏆🦁</div>
+
+        <h1>Quiz Completed!</h1>
+
+        <h2 id="finalScore"></h2>
+
+        <p id="message" style="margin:15px;"></p>
+
+        <button id="restartBtn">PLAY AGAIN 🔄</button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+animal: "🦁",
+question: "Which animal is known as the King of the Jungle?",
+answers: ["Tiger", "Lion", "Elephant", "Leopard"],
+correct: "Lion"
+},
+
+{
+animal: "🐘",
+question: "What is the largest land animal?",
+answers: ["Giraffe", "Rhinoceros", "Elephant", "Hippo"],
+correct: "Elephant"
+},
+
+{
+animal: "🐬",
+question: "Which animal is a mammal that lives in the ocean?",
+answers: ["Shark", "Dolphin", "Tuna", "Octopus"],
+correct: "Dolphin"
+},
+
+{
+animal: "🦒",
+question: "Which animal has the longest neck?",
+answers: ["Zebra", "Camel", "Giraffe", "Horse"],
+correct: "Giraffe"
+},
+
+{
+animal: "🐧",
+question: "Which bird cannot fly?",
+answers: ["Eagle", "Parrot", "Penguin", "Owl"],
+correct: "Penguin"
+},
+
+{
+animal: "🦇",
+question: "Which mammal can fly?",
+answers: ["Bat", "Squirrel", "Monkey", "Rabbit"],
+correct: "Bat"
+},
+
+{
+animal: "🐢",
+question: "Which animal has a hard shell?",
+answers: ["Frog", "Turtle", "Snake", "Lizard"],
+correct: "Turtle"
+},
+
+{
+animal: "🦈",
+question: "Which animal is a fish?",
+answers: ["Dolphin", "Whale", "Shark", "Seal"],
+correct: "Shark"
+},
+
+{
+animal: "🐸",
+question: "What is a baby frog called?",
+answers: ["Cub", "Tadpole", "Chick", "Calf"],
+correct: "Tadpole"
+},
+
+{
+animal: "🐼",
+question: "What is the favorite food of giant pandas?",
+answers: ["Meat", "Fish", "Bamboo", "Grass"],
+correct: "Bamboo"
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 15;
+let timerInterval;
+let answered = false;
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("result");
+
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+startBtn.onclick = startGame;
+nextBtn.onclick = nextQuestion;
+restartBtn.onclick = startGame;
+
+function startGame() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    startScreen.style.display = "none";
+    resultScreen.style.display = "none";
+    quizScreen.style.display = "block";
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    clearInterval(timerInterval);
+
+    timeLeft = 15;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("animal").textContent = q.animal;
+    document.getElementById("question").textContent = q.question;
+
+    document.getElementById("questionCount").textContent =
+        `Question ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("timer").textContent = "⏱ " + timeLeft;
+
+    document.getElementById("progressBar").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    document.getElementById("feedback").textContent = "";
+
+    nextBtn.style.display = "none";
+
+    const answersDiv = document.getElementById("answers");
+
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach(answer => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent = answer;
+
+        button.onclick = () => checkAnswer(button, answer);
+
+        answersDiv.appendChild(button);
+
+    });
+
+    timerInterval = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("timer").textContent =
+            "⏱ " + timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timeUp();
+        }
+
+    }, 1000);
+
+}
+
+function checkAnswer(button, answer) {
+
+    if (answered) return;
+
+    answered = true;
+
+    clearInterval(timerInterval);
+
+    const correct = questions[currentQuestion].correct;
+
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(btn => {
+
+        btn.disabled = true;
+
+        if (btn.textContent === correct) {
+            btn.classList.add("correct");
+        }
+
+    });
+
+    if (answer === correct) {
+
+        score++;
+
+        button.classList.add("correct");
+
+        document.getElementById("feedback").textContent =
+            "🎉 Correct! Great job!";
+
+        document.getElementById("feedback").style.color = "green";
+
+    } else {
+
+        button.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "❌ Wrong! The correct answer is " + correct;
+
+        document.getElementById("feedback").style.color = "red";
+
+    }
+
+    document.getElementById("score").textContent = score;
+
+    nextBtn.style.display = "inline-block";
+
+}
+
+function timeUp() {
+
+    if (answered) return;
+
+    answered = true;
+
+    const correct = questions[currentQuestion].correct;
+
+    document.querySelectorAll(".answer").forEach(btn => {
+
+        btn.disabled = true;
+
+        if (btn.textContent === correct) {
+            btn.classList.add("correct");
+        }
+
+    });
+
+    document.getElementById("feedback").textContent =
+        "⏰ Time's up! Answer: " + correct;
+
+    nextBtn.style.display = "inline-block";
+
+}
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        endGame();
+
+    }
+
+}
+
+function endGame() {
+
+    clearInterval(timerInterval);
+
+    quizScreen.style.display = "none";
+    resultScreen.style.display = "block";
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        score + " / " + questions.length;
+
+    let message = "";
+
+    if (score === 10) {
+        message = "🏆 Perfect Score! You are an Animal Expert!";
+    } else if (score >= 7) {
+        message = "🌟 Excellent! You know a lot about animals!";
+    } else if (score >= 5) {
+        message = "👏 Good job! Keep learning about animals!";
+    } else {
+        message = "🌱 Keep practicing! You can do better!";
+    }
+
+    document.getElementById("message").textContent = message;
+
+}
+
+</script>
+
+</body>
+</html>
